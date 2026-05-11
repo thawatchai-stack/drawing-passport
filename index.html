@@ -1348,6 +1348,7 @@
 <script type="module">
 // --- Firebase Integration ---
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
 import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-storage.js";
 
@@ -1363,22 +1364,34 @@ const firebaseConfig = {
 };
 
 const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
 const db = getDatabase(fbApp);
 const storage = getStorage(fbApp);
 
-// Expose Firebase functions to window
-window.fbDb = db;
-window.fbStorage = storage;
-window.fbRef = ref;
-window.fbSet = set;
-window.fbGet = get;
-window.fbOnValue = onValue;
-window.fbUpdate = update;
-window.fbStRef = storageRef;
-window.fbUploadBytesResumable = uploadBytesResumable;
-window.fbGetDownloadURL = getDownloadURL;
+// Sign in anonymously to bypass secure rules if needed
+signInAnonymously(auth).then(() => {
+    console.log("🔐 Firebase Authenticated Anonymously");
+    // Expose Firebase functions to window
+    window.fbAuth = auth;
+    window.fbDb = db;
+    window.fbStorage = storage;
+    window.fbRef = ref;
+    window.fbSet = set;
+    window.fbGet = get;
+    window.fbOnValue = onValue;
+    window.fbUpdate = update;
+    window.fbStRef = storageRef;
+    window.fbUploadBytesResumable = uploadBytesResumable;
+    window.fbGetDownloadURL = getDownloadURL;
 
-window.dispatchEvent(new Event('firebase-ready'));
+    window.dispatchEvent(new Event('firebase-ready'));
+    // Show a small toast or log to confirm auth worked
+    console.log("✅ ยืนยันตัวตนสำเร็จ (Anonymous Signed In)");
+}).catch(err => {
+    console.error("❌ Firebase Auth Error:", err);
+    hideLoading();
+    showCustomAlert("ข้อผิดพลาดระบบความปลอดภัย (Auth): " + err.message + "\n\nกรุณาตรวจสอบว่าเปิดใช้งาน Anonymous Auth ใน Firebase Console แล้ว", false);
+});
 </script>
 
 <script>
@@ -1462,9 +1475,11 @@ const app = {
     },
 
     loadDataFromFirebase() {
+        console.log('📡 Fetching data from: passports');
         showLoading('กำลังเชื่อมต่อฐานข้อมูล...');
         const usersRef = window.fbRef(window.fbDb, 'passports');
         window.fbOnValue(usersRef, (snapshot) => {
+            console.log('✅ Data Received');
             hideLoading();
             const data = snapshot.val();
             this.users = data ? Object.values(data) : [];
@@ -1477,6 +1492,10 @@ const app = {
                 this.currentUser = this.users.find(u => u.phone === this.currentUser.phone);
                 this.renderPassport();
             }
+        }, (error) => {
+            console.error('❌ Firebase Error:', error);
+            hideLoading();
+            showCustomAlert('ไม่สามารถเข้าถึงข้อมูลได้: ' + error.message, false);
         });
     },
 
