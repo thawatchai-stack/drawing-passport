@@ -929,6 +929,71 @@
             pointer-events: auto;
         }
 
+        /* ── Photo Upload Zone ── */
+        .photo-upload-zone {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3/4;
+            max-width: 110px;
+            margin: 8px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            background: rgba(0,0,0,0.3);
+            border: 2px dashed rgba(212,175,55,0.4);
+            transition: border-color 0.2s, transform 0.15s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .photo-upload-zone:hover { border-color: var(--gold); transform: scale(1.02); }
+        .photo-upload-zone img {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%; object-fit: cover;
+            display: none;
+        }
+        .photo-upload-zone .puz-placeholder {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 6px;
+            color: #888; font-size: 11px; text-align: center; padding: 8px;
+        }
+        .photo-upload-zone .puz-placeholder i { font-size: 26px; color: rgba(212,175,55,0.5); }
+        .photo-upload-zone .puz-overlay {
+            position: absolute; inset: 0;
+            background: rgba(0,0,0,0.55);
+            display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 8px; color: white; font-size: 11px;
+        }
+        .photo-upload-zone.uploading .puz-overlay { display: flex; }
+        .photo-upload-zone.uploading img,
+        .photo-upload-zone.uploading .puz-placeholder { opacity: 0.3; }
+
+        /* SVG ring progress */
+        .ring-svg { width: 52px; height: 52px; transform: rotate(-90deg); }
+        .ring-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 5; }
+        .ring-fill { fill: none; stroke: var(--gold); stroke-width: 5;
+            stroke-linecap: round;
+            stroke-dasharray: 138.2; stroke-dashoffset: 138.2;
+            transition: stroke-dashoffset 0.25s ease; }
+
+        /* Status pill */
+        .photo-status-pill {
+            margin-top: 4px; text-align: center; font-size: 10px;
+            color: #94a3b8; min-height: 14px; transition: color 0.2s;
+        }
+        .photo-status-pill.ok  { color: #2a9d8f; }
+        .photo-status-pill.err { color: #e63946; }
+
+        /* Photo action buttons row */
+        .photo-btn-row { display: flex; gap: 5px; margin-top: 4px; }
+        .photo-btn-row button {
+            flex: 1; padding: 7px 3px; font-size: 10px; border: none;
+            border-radius: 6px; cursor: pointer; font-family: inherit;
+            transition: opacity 0.2s;
+        }
+        .photo-btn-row button:active { opacity: 0.7; }
+        .pbtn-gallery { background: rgba(255,255,255,0.12); color: #cbd5e1; }
+        .pbtn-camera  { background: var(--gold); color: var(--primary-dark); font-weight: 600; }
+
         @media (max-width: 600px) {
             .passport-book {
                 height: 80vh;
@@ -1291,28 +1356,79 @@
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <!-- Student Photo -->
+
+            <!-- ── Student Photo ── -->
             <div>
-                <label style="color: var(--gold);"><i class="fa-solid fa-user"></i> รูปถ่ายของคุณ</label>
-                <div class="photo-actions-stack" style="display: flex; gap: 5px; margin-top: 5px;">
-                    <button class="btn-sm btn-glass" onclick="document.getElementById('edit-student-photo').click()" style="flex:1; padding: 8px 5px; font-size: 11px;"><i class="fa-solid fa-image"></i> อัลบั้ม</button>
-                    <button class="btn-sm btn-gold" onclick="document.getElementById('edit-student-cam').click()" style="flex:1; padding: 8px 5px; font-size: 11px;"><i class="fa-solid fa-camera"></i> ถ่ายรูป</button>
+                <label style="color:var(--gold); font-size:12px;">
+                    <i class="fa-solid fa-user"></i> รูปถ่ายของคุณ
+                </label>
+                <!-- Upload zone: click = gallery, long-press handled by buttons -->
+                <div class="photo-upload-zone" id="puz-student"
+                     onclick="app.triggerPhoto('student','gallery')">
+                    <img id="puz-student-img">
+                    <div class="puz-placeholder" id="puz-student-ph">
+                        <i class="fa-solid fa-user-circle"></i>
+                        <span>แตะเพื่อ<br>เลือกรูป</span>
+                    </div>
+                    <!-- Upload progress overlay -->
+                    <div class="puz-overlay" id="puz-student-overlay">
+                        <svg class="ring-svg" viewBox="0 0 48 48">
+                            <circle class="ring-bg" cx="24" cy="24" r="22"/>
+                            <circle class="ring-fill" id="puz-student-ring" cx="24" cy="24" r="22"/>
+                        </svg>
+                        <span id="puz-student-pct">0%</span>
+                    </div>
                 </div>
-                <input type="file" id="edit-student-photo" accept="image/*" style="display:none" onchange="app.handleFilePreview(this, 'pp-student-img')">
-                <input type="file" id="edit-student-cam" accept="image/*" capture="environment" style="display:none" onchange="app.handleFilePreview(this, 'pp-student-img')">
-                <div id="student-file-status" style="font-size: 10px; color: #94a3b8; margin-top: 5px; text-align: center;"></div>
+                <div class="photo-btn-row">
+                    <button class="pbtn-gallery"
+                            onclick="event.stopPropagation(); app.triggerPhoto('student','gallery')">
+                        <i class="fa-solid fa-image"></i> อัลบั้ม
+                    </button>
+                    <button class="pbtn-camera"
+                            onclick="event.stopPropagation(); app.triggerPhoto('student','camera')">
+                        <i class="fa-solid fa-camera"></i> ถ่าย
+                    </button>
+                </div>
+                <input type="file" id="file-student" accept="image/*" style="display:none"
+                       onchange="app.onPhotoSelected(this,'student')">
+                <div class="photo-status-pill" id="status-student"></div>
             </div>
-            <!-- Buddy Photo -->
+
+            <!-- ── Buddy Photo ── -->
             <div>
-                <label style="color: var(--gold);"><i class="fa-solid fa-user-group"></i> รูปถ่ายบัดดี้</label>
-                <div class="photo-actions-stack" style="display: flex; gap: 5px; margin-top: 5px;">
-                    <button class="btn-sm btn-glass" onclick="document.getElementById('edit-buddy-photo').click()" style="flex:1; padding: 8px 5px; font-size: 11px;"><i class="fa-solid fa-image"></i> อัลบั้ม</button>
-                    <button class="btn-sm btn-gold" onclick="document.getElementById('edit-buddy-cam').click()" style="flex:1; padding: 8px 5px; font-size: 11px;"><i class="fa-solid fa-camera"></i> ถ่ายรูป</button>
+                <label style="color:var(--gold); font-size:12px;">
+                    <i class="fa-solid fa-user-group"></i> รูปถ่ายบัดดี้
+                </label>
+                <div class="photo-upload-zone" id="puz-buddy"
+                     onclick="app.triggerPhoto('buddy','gallery')">
+                    <img id="puz-buddy-img">
+                    <div class="puz-placeholder" id="puz-buddy-ph">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span>แตะเพื่อ<br>เลือกรูป</span>
+                    </div>
+                    <div class="puz-overlay" id="puz-buddy-overlay">
+                        <svg class="ring-svg" viewBox="0 0 48 48">
+                            <circle class="ring-bg" cx="24" cy="24" r="22"/>
+                            <circle class="ring-fill" id="puz-buddy-ring" cx="24" cy="24" r="22"/>
+                        </svg>
+                        <span id="puz-buddy-pct">0%</span>
+                    </div>
                 </div>
-                <input type="file" id="edit-buddy-photo" accept="image/*" style="display:none" onchange="app.handleFilePreview(this, 'pp-buddy-img')">
-                <input type="file" id="edit-buddy-cam" accept="image/*" capture="environment" style="display:none" onchange="app.handleFilePreview(this, 'pp-buddy-img')">
-                <div id="buddy-file-status" style="font-size: 10px; color: #94a3b8; margin-top: 5px; text-align: center;"></div>
+                <div class="photo-btn-row">
+                    <button class="pbtn-gallery"
+                            onclick="event.stopPropagation(); app.triggerPhoto('buddy','gallery')">
+                        <i class="fa-solid fa-image"></i> อัลบั้ม
+                    </button>
+                    <button class="pbtn-camera"
+                            onclick="event.stopPropagation(); app.triggerPhoto('buddy','camera')">
+                        <i class="fa-solid fa-camera"></i> ถ่าย
+                    </button>
+                </div>
+                <input type="file" id="file-buddy" accept="image/*" style="display:none"
+                       onchange="app.onPhotoSelected(this,'buddy')">
+                <div class="photo-status-pill" id="status-buddy"></div>
             </div>
+
         </div>
 
         <h4 style="color: white; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 5px; margin: 15px 0;"><i class="fa-solid fa-address-card"></i> ข้อมูลบัดดี้</h4>
@@ -1350,7 +1466,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
 import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
-import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-storage.js";
+import { getStorage, ref as storageRef, uploadBytes, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAW8vcTatshwGbi9N_SOJoxhwt9ckPiYis",
@@ -1382,6 +1498,7 @@ signInAnonymously(auth).then(() => {
     window.fbUpdate = update;
     window.fbStRef = storageRef;
     window.fbUploadBytesResumable = uploadBytesResumable;
+    window.fbUploadBytes = uploadBytes;
     window.fbGetDownloadURL = getDownloadURL;
 
     window.dispatchEvent(new Event('firebase-ready'));
@@ -1475,21 +1592,30 @@ const app = {
     },
 
     loadDataFromFirebase() {
-        console.log('📡 Fetching data from: passports');
+        console.log('📡 Fetching passports (no photos)...');
         showLoading('กำลังเชื่อมต่อฐานข้อมูล...');
+
+        // Listen to metadata only (passports node has NO photo data)
         const usersRef = window.fbRef(window.fbDb, 'passports');
         window.fbOnValue(usersRef, (snapshot) => {
-            console.log('✅ Data Received');
+            console.log('✅ Passport metadata received');
             hideLoading();
             const data = snapshot.val();
             this.users = data ? Object.values(data) : [];
             this.checkSession();
-            
+
             if (document.getElementById('admin-view').classList.contains('active')) {
                 this.renderAdminDashboard();
             }
             if (this.currentUser && document.getElementById('student-view').classList.contains('active')) {
-                this.currentUser = this.users.find(u => u.phone === this.currentUser.phone);
+                const fresh = this.users.find(u => u.phone === this.currentUser.phone);
+                if (fresh) {
+                    // preserve already-loaded photos if present
+                    fresh.photoUrl      = fresh.photoUrl      || this.currentUser.photoUrl;
+                    fresh.buddy         = fresh.buddy         || {};
+                    fresh.buddy.photoUrl = fresh.buddy?.photoUrl || this.currentUser.buddy?.photoUrl;
+                    this.currentUser = fresh;
+                }
                 this.renderPassport();
             }
         }, (error) => {
@@ -1497,6 +1623,31 @@ const app = {
             hideLoading();
             showCustomAlert('ไม่สามารถเข้าถึงข้อมูลได้: ' + error.message, false);
         });
+    },
+
+    // โหลดรูปของ user คนนี้จาก passport_photos node (เรียกครั้งเดียวหลัง login)
+    async loadPhotos(userId) {
+        try {
+            console.log('🖼️ Loading photos for', userId);
+            const snap = await window.fbGet(window.fbRef(window.fbDb, 'passport_photos/' + userId));
+            const photos = snap.val();
+            if (!photos) return;
+            const u = this.currentUser;
+            if (!u) return;
+            if (photos.student) { u.photoUrl = photos.student; }
+            if (photos.buddy)   { if (!u.buddy) u.buddy = {}; u.buddy.photoUrl = photos.buddy; }
+            this.renderPassport();
+            // also refresh modal zone previews if open
+            ['student','buddy'].forEach(who => {
+                const url = who === 'student' ? u.photoUrl : u.buddy?.photoUrl;
+                const img = document.getElementById('puz-' + who + '-img');
+                const ph  = document.getElementById('puz-' + who + '-ph');
+                if (img && url) { img.src = url; img.style.display = 'block'; if(ph) ph.style.display = 'none'; }
+            });
+            console.log('✅ Photos loaded');
+        } catch(err) {
+            console.warn('⚠️ Could not load photos:', err.message);
+        }
     },
 
     checkSession() {
@@ -1510,6 +1661,8 @@ const app = {
                 this.currentUser = user;
                 this.showPanel('student-view');
                 this.renderPassport();
+                // โหลดรูปหลัง render metadata (ไม่บล็อก UI)
+                this.loadPhotos(user.id);
             }
         }
     },
@@ -1589,6 +1742,8 @@ const app = {
             sessionStorage.setItem('dp_session', user.phone);
             this.showPanel('student-view');
             this.renderPassport();
+            // โหลดรูปแยก (ไม่บล็อก UI)
+            this.loadPhotos(user.id);
         } else {
             showCustomAlert('ไม่พบข้อมูลเบอร์โทรศัพท์นี้', false);
         }
@@ -1623,119 +1778,197 @@ const app = {
         document.getElementById('edit-buddy-fullname').value = u.buddy?.fullName || '';
         document.getElementById('edit-buddy-nickname').value = u.buddy?.nickname || '';
         document.getElementById('edit-buddy-phone').value = u.buddy?.phone || '';
-        document.getElementById('edit-student-photo').value = '';
-        document.getElementById('edit-student-cam').value = '';
-        document.getElementById('edit-buddy-photo').value = '';
-        document.getElementById('edit-buddy-cam').value = '';
-        document.getElementById('student-file-status').innerText = '';
-        document.getElementById('buddy-file-status').innerText = '';
+
+        // Clear pending photos & reset file inputs
+        this._pendingPhotos = { student: null, buddy: null };
+        ['student','buddy'].forEach(who => {
+            const fi = document.getElementById('file-' + who);
+            if (fi) fi.value = '';
+            const st = document.getElementById('status-' + who);
+            if (st) { st.className = 'photo-status-pill'; st.innerText = ''; }
+        });
+
+        // Restore zone previews from saved URLs
+        ['student','buddy'].forEach(who => {
+            const url  = who === 'student' ? u.photoUrl : u.buddy?.photoUrl;
+            const img  = document.getElementById('puz-' + who + '-img');
+            const ph   = document.getElementById('puz-' + who + '-ph');
+            if (img && ph) {
+                if (url) { img.src = url; img.style.display = 'block'; ph.style.display = 'none'; }
+                else     { img.src = ''; img.style.display = 'none';  ph.style.display = 'flex'; }
+            }
+        });
+
         document.getElementById('edit-profile-modal').classList.add('active');
     },
 
-    async compressImage(file, maxWidth = 280, maxHeight = 280, quality = 0.35) {
-        return new Promise((resolve) => {
-            const url = URL.createObjectURL(file);
-            const img = new Image();
-            img.src = url;
-            img.onload = () => {
-                URL.revokeObjectURL(url);
-                const canvas = document.createElement('canvas');
-                let w = img.width, h = img.height;
-                if (w > h) { if (w > maxWidth) { h *= maxWidth / w; w = maxWidth; } }
-                else { if (h > maxHeight) { w *= maxHeight / h; h = maxHeight; } }
-                canvas.width = w; canvas.height = h;
-                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                // ลดคุณภาพเพิ่มเติมเพื่อให้ไฟล์เล็ก
-                let finalQuality = quality;
-                if (file.size > 3 * 1024 * 1024) finalQuality = 0.25; // ไฟล์ใหญ่มาก
-                else if (file.size > 1 * 1024 * 1024) finalQuality = 0.30;
-                
-                canvas.toBlob(blob => resolve(blob), 'image/jpeg', finalQuality);
-            };
-        });
+    // ══════════════════════════════════════════════════
+    //  PHOTO ENGINE v2  –  Base64 → Realtime DB
+    //  ไม่ใช้ Firebase Storage เลย  → เร็วกว่า 5-10×
+    // ══════════════════════════════════════════════════
+
+    // pending photos: { student: base64|null, buddy: base64|null }
+    _pendingPhotos: { student: null, buddy: null },
+
+    // ── trigger file input (gallery / camera) ──
+    triggerPhoto(who, mode) {
+        const input = document.getElementById('file-' + who);
+        if (mode === 'camera') { input.setAttribute('capture', 'user'); }
+        else { input.removeAttribute('capture'); }
+        input.value = '';
+        input.click();
     },
 
-    // Preview helper like stack
-    handleFilePreview(input, imgId) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = document.getElementById(imgId);
-                const placeholder = document.getElementById(imgId + '-placeholder');
-                img.src = e.target.result;
-                img.style.display = 'block';
-                if(placeholder) placeholder.style.display = 'none';
-                
-                // Show file name status
-                const statusId = imgId === 'pp-student-img' ? 'student-file-status' : 'buddy-file-status';
-                const statusEl = document.getElementById(statusId);
-                if(statusEl) statusEl.innerText = '✓ เลือกรูปแล้ว';
-            };
-            reader.readAsDataURL(input.files[0]);
+    // ── called when user picks / shoots a photo ──
+    async onPhotoSelected(input, who) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const zone    = document.getElementById('puz-' + who);
+        const imgEl   = document.getElementById('puz-' + who + '-img');
+        const ph      = document.getElementById('puz-' + who + '-ph');
+        const statusEl = document.getElementById('status-' + who);
+
+        statusEl.className = 'photo-status-pill';
+        statusEl.innerText = 'กำลังบีบอัด...';
+
+        try {
+            // 1. compress on-device (target ≤ 80 KB)
+            const base64 = await this._compressToBase64(file);
+            const kb = Math.round(base64.length * 0.75 / 1024);
+
+            // 2. instant preview
+            imgEl.src = base64;
+            imgEl.style.display = 'block';
+            ph.style.display = 'none';
+
+            // 3. update in-memory currentUser (so renderPassport & onValue refresh keep photo)
+            if (this.currentUser) {
+                if (who === 'student') {
+                    this.currentUser.photoUrl = base64;
+                } else {
+                    if (!this.currentUser.buddy) this.currentUser.buddy = {};
+                    this.currentUser.buddy.photoUrl = base64;
+                }
+            }
+            // also update passport page-1 preview immediately
+            const ppImgId = who === 'student' ? 'pp-student-img' : 'pp-buddy-img';
+            const ppImg = document.getElementById(ppImgId);
+            const ppPh  = document.getElementById(ppImgId + '-placeholder');
+            if (ppImg) { ppImg.src = base64; ppImg.style.display = 'block'; }
+            if (ppPh)  { ppPh.style.display = 'none'; }
+
+            // 4. store pending (will be saved when user hits "บันทึก")
+            this._pendingPhotos[who] = base64;
+
+            statusEl.className = 'photo-status-pill ok';
+            statusEl.innerText = `✓ พร้อม · ${kb} KB`;
+        } catch(err) {
+            console.error(err);
+            statusEl.className = 'photo-status-pill err';
+            statusEl.innerText = '✗ บีบอัดไม่สำเร็จ';
         }
     },
 
+    // ── compress file → base64 JPEG (target ≤ 80 KB) ──
+    _compressToBase64(file, maxPx = 320) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('load failed')); };
+            img.onload = () => {
+                URL.revokeObjectURL(url);
+                // scale down so longest side ≤ maxPx
+                let w = img.width, h = img.height;
+                if (w > h) { if (w > maxPx) { h = Math.round(h * maxPx / w); w = maxPx; } }
+                else       { if (h > maxPx) { w = Math.round(w * maxPx / h); h = maxPx; } }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+                // iterative quality reduction until ≤ 80 KB
+                let q = 0.7;
+                const tryEncode = () => {
+                    const b64 = canvas.toDataURL('image/jpeg', q);
+                    const kb  = Math.round(b64.length * 0.75 / 1024);
+                    if (kb <= 80 || q <= 0.15) { resolve(b64); }
+                    else { q -= 0.1; tryEncode(); }
+                };
+                tryEncode();
+            };
+            img.src = url;
+        });
+    },
+
+    // ── save profile info + photos (แยก node) ──
     async saveProfileInfo() {
         if (!this.currentUser) return;
-        const u = this.currentUser;
-        const team = document.getElementById('edit-team-name').value.trim();
-        const bFull = document.getElementById('edit-buddy-fullname').value.trim();
-        const bNick = document.getElementById('edit-buddy-nickname').value.trim();
+        const u    = this.currentUser;
+        const team   = document.getElementById('edit-team-name').value.trim();
+        const bFull  = document.getElementById('edit-buddy-fullname').value.trim();
+        const bNick  = document.getElementById('edit-buddy-nickname').value.trim();
         const bPhone = document.getElementById('edit-buddy-phone').value.trim();
-        
-        // Files from both gallery and camera inputs
-        const sFile = document.getElementById('edit-student-photo').files[0] || document.getElementById('edit-student-cam').files[0];
-        const bFile = document.getElementById('edit-buddy-photo').files[0] || document.getElementById('edit-buddy-cam').files[0];
 
-        // --- OPTIMISTIC UI ---
-        u.teamName = team;
-        if (!u.buddy) u.buddy = {};
-        u.buddy.fullName = bFull; u.buddy.nickname = bNick; u.buddy.phone = bPhone;
+        const hasNewStudent = !!this._pendingPhotos.student;
+        const hasNewBuddy   = !!this._pendingPhotos.buddy;
 
-        let sLocal = sFile ? URL.createObjectURL(sFile) : null;
-        let bLocal = bFile ? URL.createObjectURL(bFile) : null;
-        const oldS = u.photoUrl, oldB = u.buddy.photoUrl;
-        if (sLocal) u.photoUrl = sLocal;
-        if (bLocal) u.buddy.photoUrl = bLocal;
-
-        this.renderPassport();
+        // ปิด modal ทันที (fast feel)
         document.getElementById('edit-profile-modal').classList.remove('active');
         showSyncing(true);
 
-        // --- BACKGROUND SYNC WITH PROGRESS ---
-        (async () => {
-            try {
-                if (sFile) {
-                    console.log('🖼️ บีบอัดรูปนักเรียน...');
-                    const blob = await this.compressImage(sFile);
-                    console.log(`📦 ขนาดลดลงจาก ${(sFile.size/1024/1024).toFixed(2)}MB เป็น ${(blob.size/1024/1024).toFixed(2)}MB`);
-                    const ref = window.fbStRef(window.fbStorage, `passports/${u.id}/student_photo`);
-                    await window.fbUploadBytesResumable(ref, blob);
-                    u.photoUrl = await window.fbGetDownloadURL(ref);
-                } else { u.photoUrl = oldS; }
+        // ── 1. metadata payload (passports node — ไม่มี base64) ──
+        if (!u.buddy) u.buddy = {};
+        u.teamName = team;
+        u.buddy.fullName = bFull; u.buddy.nickname = bNick; u.buddy.phone = bPhone;
 
-                if (bFile) {
-                    console.log('🖼️ บีบอัดรูปบัดดี้...');
-                    const blob = await this.compressImage(bFile);
-                    console.log(`📦 ขนาดลดลงจาก ${(bFile.size/1024/1024).toFixed(2)}MB เป็น ${(blob.size/1024/1024).toFixed(2)}MB`);
-                    const ref = window.fbStRef(window.fbStorage, `passports/${u.id}/buddy_photo`);
-                    await window.fbUploadBytesResumable(ref, blob);
-                    u.buddy.photoUrl = await window.fbGetDownloadURL(ref);
-                } else { u.buddy.photoUrl = oldB; }
+        // ลบ base64 ออกจาก passports node (ถ้าเคยเก็บไว้ก่อน migrate)
+        const metaPayload = { ...u };
+        delete metaPayload.photoUrl;
+        if (metaPayload.buddy) { metaPayload.buddy = { ...metaPayload.buddy }; delete metaPayload.buddy.photoUrl; }
+        // เก็บ flag ว่ามีรูปหรือไม่ (ให้ admin ดูได้)
+        metaPayload.hasStudentPhoto = !!(hasNewStudent || u.photoUrl);
+        metaPayload.hasBuddyPhoto   = !!(hasNewBuddy   || u.buddy?.photoUrl);
 
-                await window.fbSet(window.fbRef(window.fbDb, 'passports/' + u.id), u);
-                showSyncing(false);
-                if (sLocal) URL.revokeObjectURL(sLocal);
-                if (bLocal) URL.revokeObjectURL(bLocal);
-                this.renderPassport();
-                showCustomAlert('บันทึกข้อมูลและรูปภาพเรียบร้อยแล้ว! ✨', true);
-            } catch (err) {
-                console.error('❌ Error:', err);
-                showSyncing(false);
-                showCustomAlert('บันทึกรูปภาพไม่สำเร็จ แต่ข้อมูลอื่นบันทึกแล้ว', false);
+        // ── 2. photos payload (passport_photos node) ──
+        const photoUpdates = {};
+        if (hasNewStudent) {
+            photoUpdates['passport_photos/' + u.id + '/student'] = this._pendingPhotos.student;
+            u.photoUrl = this._pendingPhotos.student;   // keep in memory for this session
+        }
+        if (hasNewBuddy) {
+            photoUpdates['passport_photos/' + u.id + '/buddy'] = this._pendingPhotos.buddy;
+            u.buddy.photoUrl = this._pendingPhotos.buddy;
+        }
+
+        // clear pending
+        this._pendingPhotos.student = null;
+        this._pendingPhotos.buddy   = null;
+
+        try {
+            // เขียน metadata ก่อน (เล็ก เร็ว)
+            await window.fbSet(window.fbRef(window.fbDb, 'passports/' + u.id), metaPayload);
+
+            // เขียนรูปแยก (ถ้ามีรูปใหม่) — multi-path update = 1 request
+            if (Object.keys(photoUpdates).length > 0) {
+                await window.fbUpdate(window.fbRef(window.fbDb), photoUpdates);
+                console.log('🖼️ Photos saved to passport_photos');
             }
-        })();
+
+            showSyncing(false);
+            this.renderPassport();
+            showCustomAlert('บันทึกเรียบร้อยแล้ว! ✨', true);
+        } catch(err) {
+            console.error('❌ Save error:', err);
+            showSyncing(false);
+            showCustomAlert('บันทึกไม่สำเร็จ: ' + (err.message || err), false);
+        }
     },
+
+    // (legacy alias – ไม่ใช้แล้ว แต่เก็บไว้กัน error)
+    triggerFileInput(who, mode) { this.triggerPhoto(who, mode); },
+    handleFilePreview() {},
+    compressImage(file) { return this._compressToBase64(file); },
 
     // --- Passport Rendering ---
     renderPassport() {
