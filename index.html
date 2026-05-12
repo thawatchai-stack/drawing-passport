@@ -45,7 +45,6 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
             position: relative;
         }
 
@@ -244,11 +243,6 @@
             height: 100%;
             padding: 40px 30px;
             background: var(--paper);
-            background-image: 
-                radial-gradient(circle at 100% 150%, var(--paper) 24%, var(--paper-dark) 25%, var(--paper-dark) 28%, var(--paper) 29%, var(--paper) 36%, var(--paper-dark) 36%, var(--paper-dark) 40%, transparent 40%, transparent),
-                radial-gradient(circle at 0 150%, var(--paper) 24%, var(--paper-dark) 25%, var(--paper-dark) 28%, var(--paper) 29%, var(--paper) 36%, var(--paper-dark) 36%, var(--paper-dark) 40%, transparent 40%, transparent),
-                radial-gradient(circle at 50% 100%, var(--paper-dark) 10%, var(--paper) 11%, var(--paper) 23%, var(--paper-dark) 24%, var(--paper-dark) 30%, var(--paper) 31%, var(--paper) 43%, var(--paper-dark) 44%, var(--paper-dark) 50%, var(--paper) 51%, var(--paper) 63%, var(--paper-dark) 64%, var(--paper-dark) 71%, transparent 71%, transparent);
-            background-size: 50px 25px;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.4s ease;
@@ -598,14 +592,23 @@
         /* --- Page 4: Levels --- */
         .level-card {
             text-align: center;
-            padding: 20px;
+            padding: 20px 20px 16px 20px;
             border: 1px solid #ddd;
             border-radius: 8px;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             background: white;
             transition: all 0.3s;
             position: relative;
             overflow: hidden;
+            box-sizing: border-box;
+        }
+        .level-reward {
+            font-size: 11px;
+            color: var(--gold);
+            margin-top: 5px;
+            line-height: 1.4;
+            word-break: break-word;
+            white-space: normal;
         }
 
         .level-card.achieved {
@@ -994,7 +997,57 @@
         .pbtn-gallery { background: rgba(255,255,255,0.12); color: #cbd5e1; }
         .pbtn-camera  { background: var(--gold); color: var(--primary-dark); font-weight: 600; }
 
-        @media (max-width: 600px) {
+        /* --- Passport Preview Modal (Admin) --- */
+        .pp-preview-modal .modal-content {
+            background: var(--primary-dark);
+            border: 1px solid rgba(212,175,55,0.4);
+            padding: 0;
+            max-width: 480px;
+            overflow: hidden;
+        }
+        .pp-preview-wrap {
+            background: var(--paper);
+            padding: 25px 20px 20px 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .pp-preview-wrap::-webkit-scrollbar { width: 5px; }
+        .pp-preview-wrap::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+        .pp-preview-topbar {
+            background: rgba(15,23,42,0.95);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(212,175,55,0.3);
+        }
+        .pp-preview-topbar .stat-item { gap: 6px; font-size: 13px; }
+        .pp-preview-topbar .stat-val { font-size: 16px; }
+        .btn-view-passport {
+            background: rgba(212,175,55,0.15);
+            color: var(--gold);
+            border: 1px solid rgba(212,175,55,0.4);
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+            margin-right: 6px;
+        }
+        .btn-view-passport:hover { background: rgba(212,175,55,0.3); }
+        .pp-section { margin-bottom: 14px; }
+        .pp-section-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+        .pp-section-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
             .passport-book {
                 height: 80vh;
             }
@@ -1222,7 +1275,7 @@
                         <i class="fa-solid fa-pencil level-icon"></i>
                         <div class="level-title">Draftsman ฝึกหัด</div>
                         <div class="level-req">เงื่อนไข: สะสมตราประทับครบ 3 ดวง</div>
-                        <div style="font-size: 12px; color: var(--gold); margin-top: 5px;">รางวัล: สิทธิ์เปิดเพลง 1 คาบ</div>
+                        <div class="level-reward">🎁 รางวัล: สิทธิ์เปิดเพลง 1 คาบ</div>
                     </div>
 
                     <div class="level-card" id="level-2">
@@ -1230,7 +1283,7 @@
                         <i class="fa-solid fa-ruler-combined level-icon"></i>
                         <div class="level-title">Expert Draftsman</div>
                         <div class="level-req">เงื่อนไข: สะสมตราประทับครบ 8 ดวง</div>
-                        <div style="font-size: 12px; color: var(--gold); margin-top: 5px;">รางวัล: ขนมพรีเมียม 1 ชิ้น</div>
+                        <div class="level-reward">🎁 รางวัล: ขนมพรีเมียม 1 ชิ้น</div>
                     </div>
 
                     <div class="level-card" id="level-3">
@@ -1238,7 +1291,7 @@
                         <i class="fa-solid fa-crown level-icon"></i>
                         <div class="level-title">Grand Master Draftsman</div>
                         <div class="level-req">เงื่อนไข: สะสมตราประทับครบ 12 ดวงขึ้นไป</div>
-                        <div style="font-size: 12px; color: var(--gold); margin-top: 5px;">รางวัล: อุปกรณ์เขียนแบบคุณภาพสูง</div>
+                        <div class="level-reward">🎁 รางวัล: อุปกรณ์เขียนแบบคุณภาพสูง</div>
                     </div>
 
                     <div class="nav-controls">
@@ -1291,6 +1344,7 @@
                             <th>ระดับชั้น</th>
                             <th>แต้ม</th>
                             <th>ตราประทับ/Badge</th>
+                            <th>ดู</th>
                             <th>จัดการ</th>
                         </tr>
                     </thead>
@@ -1452,6 +1506,89 @@
     </div>
 </div>
 
+<!-- PASSPORT PREVIEW MODAL (Admin) -->
+<div class="modal-overlay pp-preview-modal" id="passport-preview-modal">
+    <div class="modal-content" style="padding:0; max-width:480px;">
+        <button class="close-modal" onclick="document.getElementById('passport-preview-modal').classList.remove('active')" style="z-index:10; color:rgba(255,255,255,0.7);"><i class="fa-solid fa-times"></i></button>
+        <!-- Top stat bar -->
+        <div class="pp-preview-topbar">
+            <div class="stat-item" style="display:flex;align-items:center;gap:6px;color:white;">
+                <i class="fa-solid fa-star" style="color:var(--gold)"></i> แต้ม: <span class="stat-val" id="prv-points" style="color:var(--gold);font-weight:bold;">0</span>
+            </div>
+            <div class="stat-item" style="display:flex;align-items:center;gap:6px;color:white;">
+                <i class="fa-solid fa-stamp" style="color:var(--stamp-red)"></i> ตราประทับ: <span class="stat-val" id="prv-stamps" style="color:var(--stamp-red);font-weight:bold;">0</span>
+            </div>
+            <div class="stat-item" style="display:flex;align-items:center;gap:6px;color:white;">
+                <i class="fa-solid fa-medal" style="color:var(--badge-blue)"></i> <span id="prv-level" style="color:var(--gold);font-weight:bold;font-size:13px;">Trainee</span>
+            </div>
+        </div>
+        <!-- Passport body -->
+        <div class="pp-preview-wrap">
+            <!-- Cover section -->
+            <div style="text-align:center; border-bottom:2px solid var(--gold); padding-bottom:15px; margin-bottom:15px;">
+                <i class="fa-solid fa-passport" style="font-size:32px; color:var(--gold); margin-bottom:8px; display:block;"></i>
+                <div style="font-weight:700; font-size:17px; color:var(--primary-dark); letter-spacing:1px;">DRAWING PASSPORT</div>
+                <div style="color:var(--gold); font-size:12px; margin-top:3px;">เส้นสายสร้างฝัน ช่างมันส์ระดับเทพ</div>
+                <div id="prv-team" style="display:inline-block; margin-top:10px; background:rgba(212,175,55,0.1); border:1px dashed var(--gold); border-radius:20px; padding:4px 14px; font-size:13px; color:#b8960b; font-weight:600;"></div>
+            </div>
+
+            <!-- Photos + name -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+                <div style="text-align:center;">
+                    <div style="font-size:10px;color:#888;text-transform:uppercase;margin-bottom:6px;">นักเรียน</div>
+                    <div style="width:80px;height:105px;border:2px dashed #bbb;margin:0 auto 8px auto;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.04);overflow:hidden;position:relative;">
+                        <img id="prv-student-img" src="" style="display:none;width:100%;height:100%;object-fit:cover;">
+                        <i class="fa-solid fa-user" style="font-size:28px;color:#ccc;" id="prv-student-ph"></i>
+                    </div>
+                    <div id="prv-name" style="font-size:13px;font-weight:700;color:#1a1a1a;"></div>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-size:10px;color:#888;text-transform:uppercase;margin-bottom:6px;">บัดดี้</div>
+                    <div style="width:80px;height:105px;border:2px dashed #bbb;margin:0 auto 8px auto;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.04);overflow:hidden;position:relative;">
+                        <img id="prv-buddy-img" src="" style="display:none;width:100%;height:100%;object-fit:cover;">
+                        <i class="fa-solid fa-user-group" style="font-size:24px;color:#ccc;" id="prv-buddy-ph"></i>
+                    </div>
+                    <div id="prv-buddy-name" style="font-size:13px;font-weight:700;color:#555;"></div>
+                </div>
+            </div>
+
+            <!-- Info fields -->
+            <div style="border-top:1px solid rgba(0,0,0,0.1); padding-top:12px; display:flex; flex-direction:column; gap:10px;">
+                <div class="pp-section">
+                    <div class="pp-section-label">Capability Identity (CID)</div>
+                    <div class="pp-section-val" id="prv-cid">—</div>
+                </div>
+                <div class="pp-section">
+                    <div class="pp-section-label">ระดับชั้น (Class)</div>
+                    <div class="pp-section-val" id="prv-class">—</div>
+                </div>
+                <div class="pp-section">
+                    <div class="pp-section-label">วันที่ออก (Date of Issue)</div>
+                    <div class="pp-section-val" id="prv-date">—</div>
+                </div>
+            </div>
+
+            <!-- Challenges -->
+            <div style="margin-top:16px; border-top:1px solid rgba(0,0,0,0.1); padding-top:12px;">
+                <div style="font-weight:700; font-size:13px; color:var(--primary-dark); margin-bottom:10px;"><i class="fa-solid fa-tasks"></i> ภารกิจรายสัปดาห์</div>
+                <div id="prv-challenges" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <!-- Levels -->
+            <div style="margin-top:16px; border-top:1px solid rgba(0,0,0,0.1); padding-top:12px;">
+                <div style="font-weight:700; font-size:13px; color:var(--primary-dark); margin-bottom:10px;"><i class="fa-solid fa-crown"></i> ระดับขั้น</div>
+                <div style="display:flex; flex-direction:column; gap:8px;" id="prv-levels"></div>
+            </div>
+
+            <!-- Reflection -->
+            <div style="margin-top:16px; border-top:1px solid rgba(0,0,0,0.1); padding-top:12px;">
+                <div style="font-weight:700; font-size:13px; color:var(--primary-dark); margin-bottom:8px;"><i class="fa-solid fa-book-open"></i> Reflection</div>
+                <div id="prv-reflection" style="background:white;border:1px solid #ddd;border-radius:6px;padding:10px;font-size:13px;color:#555;min-height:50px;line-height:1.6;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- CUSTOM ALERT MODAL -->
 <div class="modal-overlay" id="custom-alert-modal" style="z-index: 6000;">
     <div class="modal-content" style="text-align: center; max-width: 400px; padding: 40px 20px;">
@@ -1602,6 +1739,8 @@ const app = {
             hideLoading();
             const data = snapshot.val();
             this.users = data ? Object.values(data) : [];
+
+            const isFirstLoad = !this.currentUser && !sessionStorage.getItem('dp_session');
             this.checkSession();
 
             if (document.getElementById('admin-view').classList.contains('active')) {
@@ -1610,11 +1749,19 @@ const app = {
             if (this.currentUser && document.getElementById('student-view').classList.contains('active')) {
                 const fresh = this.users.find(u => u.phone === this.currentUser.phone);
                 if (fresh) {
-                    // preserve already-loaded photos if present
-                    fresh.photoUrl      = fresh.photoUrl      || this.currentUser.photoUrl;
-                    fresh.buddy         = fresh.buddy         || {};
-                    fresh.buddy.photoUrl = fresh.buddy?.photoUrl || this.currentUser.buddy?.photoUrl;
+                    // ── CRITICAL: always preserve in-memory photos ──
+                    // DB metadata never contains base64 photos (stored in passport_photos node)
+                    // so we must carry over whatever we already have in memory
+                    const savedStudentPhoto = this.currentUser.photoUrl;
+                    const savedBuddyPhoto   = this.currentUser.buddy?.photoUrl;
+
                     this.currentUser = fresh;
+
+                    if (!this.currentUser.photoUrl && savedStudentPhoto)
+                        this.currentUser.photoUrl = savedStudentPhoto;
+                    if (!this.currentUser.buddy) this.currentUser.buddy = {};
+                    if (!this.currentUser.buddy.photoUrl && savedBuddyPhoto)
+                        this.currentUser.buddy.photoUrl = savedBuddyPhoto;
                 }
                 this.renderPassport();
             }
@@ -1636,14 +1783,20 @@ const app = {
             if (!u) return;
             if (photos.student) { u.photoUrl = photos.student; }
             if (photos.buddy)   { if (!u.buddy) u.buddy = {}; u.buddy.photoUrl = photos.buddy; }
+
+            // update passport page-1 immediately
             this.renderPassport();
-            // also refresh modal zone previews if open
-            ['student','buddy'].forEach(who => {
-                const url = who === 'student' ? u.photoUrl : u.buddy?.photoUrl;
-                const img = document.getElementById('puz-' + who + '-img');
-                const ph  = document.getElementById('puz-' + who + '-ph');
-                if (img && url) { img.src = url; img.style.display = 'block'; if(ph) ph.style.display = 'none'; }
-            });
+
+            // if edit-profile modal is open, sync zone previews too
+            const modal = document.getElementById('edit-profile-modal');
+            if (modal && modal.classList.contains('active')) {
+                ['student','buddy'].forEach(who => {
+                    const url = who === 'student' ? u.photoUrl : u.buddy?.photoUrl;
+                    const img = document.getElementById('puz-' + who + '-img');
+                    const ph  = document.getElementById('puz-' + who + '-ph');
+                    if (img && url) { img.src = url; img.style.display = 'block'; if(ph) ph.style.display = 'none'; }
+                });
+            }
             console.log('✅ Photos loaded');
         } catch(err) {
             console.warn('⚠️ Could not load photos:', err.message);
@@ -1913,50 +2066,49 @@ const app = {
         const hasNewStudent = !!this._pendingPhotos.student;
         const hasNewBuddy   = !!this._pendingPhotos.buddy;
 
-        // ปิด modal ทันที (fast feel)
-        document.getElementById('edit-profile-modal').classList.remove('active');
-        showSyncing(true);
-
-        // ── 1. metadata payload (passports node — ไม่มี base64) ──
+        // ── 1. update in-memory currentUser immediately ──
         if (!u.buddy) u.buddy = {};
         u.teamName = team;
         u.buddy.fullName = bFull; u.buddy.nickname = bNick; u.buddy.phone = bPhone;
 
-        // ลบ base64 ออกจาก passports node (ถ้าเคยเก็บไว้ก่อน migrate)
+        // apply pending photos to memory now (instant feedback before DB write)
+        if (hasNewStudent) u.photoUrl = this._pendingPhotos.student;
+        if (hasNewBuddy)   u.buddy.photoUrl = this._pendingPhotos.buddy;
+
+        // ── 2. render passport with new data RIGHT NOW, before anything async ──
+        this.renderPassport();
+
+        // ── 3. close modal (user sees updated passport immediately) ──
+        document.getElementById('edit-profile-modal').classList.remove('active');
+        showSyncing(true);
+
+        // ── 4. metadata payload (passports node — ไม่มี base64) ──
         const metaPayload = { ...u };
         delete metaPayload.photoUrl;
         if (metaPayload.buddy) { metaPayload.buddy = { ...metaPayload.buddy }; delete metaPayload.buddy.photoUrl; }
-        // เก็บ flag ว่ามีรูปหรือไม่ (ให้ admin ดูได้)
-        metaPayload.hasStudentPhoto = !!(hasNewStudent || u.photoUrl);
-        metaPayload.hasBuddyPhoto   = !!(hasNewBuddy   || u.buddy?.photoUrl);
+        metaPayload.hasStudentPhoto = !!(u.photoUrl);
+        metaPayload.hasBuddyPhoto   = !!(u.buddy?.photoUrl);
 
-        // ── 2. photos payload (passport_photos node) ──
+        // ── 5. photos payload (passport_photos node) ──
         const photoUpdates = {};
-        if (hasNewStudent) {
-            photoUpdates['passport_photos/' + u.id + '/student'] = this._pendingPhotos.student;
-            u.photoUrl = this._pendingPhotos.student;   // keep in memory for this session
-        }
-        if (hasNewBuddy) {
-            photoUpdates['passport_photos/' + u.id + '/buddy'] = this._pendingPhotos.buddy;
-            u.buddy.photoUrl = this._pendingPhotos.buddy;
-        }
+        if (hasNewStudent) photoUpdates['passport_photos/' + u.id + '/student'] = this._pendingPhotos.student;
+        if (hasNewBuddy)   photoUpdates['passport_photos/' + u.id + '/buddy']   = this._pendingPhotos.buddy;
 
         // clear pending
         this._pendingPhotos.student = null;
         this._pendingPhotos.buddy   = null;
 
         try {
-            // เขียน metadata ก่อน (เล็ก เร็ว)
+            // write metadata first (small, fast)
             await window.fbSet(window.fbRef(window.fbDb, 'passports/' + u.id), metaPayload);
 
-            // เขียนรูปแยก (ถ้ามีรูปใหม่) — multi-path update = 1 request
+            // write photos separately if any (multi-path update = 1 request)
             if (Object.keys(photoUpdates).length > 0) {
                 await window.fbUpdate(window.fbRef(window.fbDb), photoUpdates);
                 console.log('🖼️ Photos saved to passport_photos');
             }
 
             showSyncing(false);
-            this.renderPassport();
             showCustomAlert('บันทึกเรียบร้อยแล้ว! ✨', true);
         } catch(err) {
             console.error('❌ Save error:', err);
@@ -2058,9 +2210,102 @@ const app = {
                     <td>${u.className}</td>
                     <td><span style="background: rgba(212,175,55,0.2); padding: 2px 8px; border-radius: 10px; font-weight: bold; color: #b8960b;">${u.points||0}</span></td>
                     <td>${this.calculateTotalStamps(u)}</td>
+                    <td><button class="btn-view-passport" onclick="app.openPassportPreview('${u.id}')" title="ดู Passport"><i class="fa-solid fa-id-card"></i></button></td>
                     <td><button class="action-btn" onclick="app.openEditModal('${u.id}')"><i class="fa-solid fa-edit"></i> จัดการ</button></td>
                 </tr>`;
         });
+    },
+
+    openPassportPreview(id) {
+        const u = this.users.find(x => x.id === id);
+        if (!u) return;
+
+        const stamps = this.calculateTotalStamps(u);
+        const level  = this.determineLevel(stamps);
+
+        // stat bar
+        document.getElementById('prv-points').innerText  = u.points || 0;
+        document.getElementById('prv-stamps').innerText  = stamps;
+        document.getElementById('prv-level').innerText   = level;
+
+        // team name
+        document.getElementById('prv-team').innerText = u.teamName || '— ยังไม่ได้ตั้งชื่อทีม —';
+
+        // name / class / date / cid
+        document.getElementById('prv-name').innerText  = `${u.firstName} ${u.lastName}`;
+        document.getElementById('prv-cid').innerText   = u.id;
+        document.getElementById('prv-class').innerText = u.className;
+        document.getElementById('prv-date').innerText  = u.dateJoined || '—';
+
+        // buddy
+        document.getElementById('prv-buddy-name').innerText = u.buddy?.fullName
+            ? `${u.buddy.fullName}${u.buddy.nickname ? ' ('+u.buddy.nickname+')' : ''}`
+            : '— ยังไม่มีบัดดี้ —';
+
+        // photos (load async from passport_photos node)
+        ['prv-student-img','prv-buddy-img'].forEach(imgId => {
+            const img = document.getElementById(imgId);
+            img.src = ''; img.style.display = 'none';
+        });
+        document.getElementById('prv-student-ph').style.display = 'block';
+        document.getElementById('prv-buddy-ph').style.display   = 'block';
+
+        window.fbGet(window.fbRef(window.fbDb, 'passport_photos/' + id)).then(snap => {
+            const photos = snap.val();
+            if (!photos) return;
+            if (photos.student) {
+                const img = document.getElementById('prv-student-img');
+                img.src = photos.student; img.style.display = 'block';
+                document.getElementById('prv-student-ph').style.display = 'none';
+            }
+            if (photos.buddy) {
+                const img = document.getElementById('prv-buddy-img');
+                img.src = photos.buddy; img.style.display = 'block';
+                document.getElementById('prv-buddy-ph').style.display = 'none';
+            }
+        }).catch(() => {});
+
+        // challenges
+        const chalEl = document.getElementById('prv-challenges');
+        chalEl.innerHTML = '';
+        CHALLENGES.forEach(c => {
+            const done = u.challenges?.[c.id];
+            const color = done ? 'var(--success)' : '#ccc';
+            const icon  = done ? 'fa-circle-check' : 'fa-circle';
+            chalEl.innerHTML += `
+                <div style="display:flex;align-items:center;gap:10px;background:white;border:1px solid #eee;border-radius:6px;padding:8px 10px;">
+                    <i class="fa-solid ${icon}" style="color:${color};font-size:16px;flex-shrink:0;"></i>
+                    <div>
+                        <div style="font-size:12px;font-weight:600;color:#333;">W${c.week}: ${c.title}</div>
+                        <div style="font-size:10px;color:#888;">${c.reward}</div>
+                    </div>
+                </div>`;
+        });
+
+        // levels
+        const lvlEl = document.getElementById('prv-levels');
+        const levelDefs = [
+            { req: STAMPS_PER_LEVEL.draftsman, title: 'Draftsman ฝึกหัด',      icon: 'fa-pencil',         reward: 'สิทธิ์เปิดเพลง 1 คาบ' },
+            { req: STAMPS_PER_LEVEL.expert,    title: 'Expert Draftsman',        icon: 'fa-ruler-combined', reward: 'ขนมพรีเมียม 1 ชิ้น' },
+            { req: STAMPS_PER_LEVEL.master,    title: 'Grand Master Draftsman',  icon: 'fa-crown',          reward: 'อุปกรณ์เขียนแบบคุณภาพสูง' },
+        ];
+        lvlEl.innerHTML = levelDefs.map(lv => {
+            const achieved = stamps >= lv.req;
+            return `
+                <div style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:6px;border:1px solid ${achieved?'var(--gold)':'#ddd'};background:${achieved?'rgba(212,175,55,0.06)':'white'};">
+                    <i class="fa-solid ${lv.icon}" style="font-size:20px;color:${achieved?'var(--gold)':'#ccc'};flex-shrink:0;width:24px;text-align:center;"></i>
+                    <div style="flex:1;">
+                        <div style="font-weight:700;font-size:13px;color:#333;">${lv.title}</div>
+                        <div style="font-size:11px;color:#888;">สะสม ${lv.req} ตราประทับ · 🎁 ${lv.reward}</div>
+                    </div>
+                    ${achieved ? '<span style="background:var(--success);color:white;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:bold;">✓ สำเร็จ</span>' : ''}
+                </div>`;
+        }).join('');
+
+        // reflection
+        document.getElementById('prv-reflection').innerText = u.reflection || '— ยังไม่มีการบันทึก —';
+
+        document.getElementById('passport-preview-modal').classList.add('active');
     },
 
     openEditModal(id) {
